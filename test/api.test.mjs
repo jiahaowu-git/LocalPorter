@@ -215,14 +215,14 @@ test('完整流程：双向传输、定向隔离、送达回执、撤回、重�
 
     const infoPlain = await (await fetch(srv.url + '/api/info')).json();
     assert.equal(infoPlain.isHost, false, '没有主机凭据的本机访问应按普通访客处理');
-    assert.equal(infoPlain.version, '1.3.0');
+    assert.equal(infoPlain.version, '1.3.1');
     assert.equal(infoPlain.tunnel.status, 'off');
     assert.deepEqual(infoPlain.tunnelProviders, ['cloudflared', 'ssh']);
     assert.equal(infoPlain.viaTunnel, true, '本机无主机凭据的访问应按隧道/访客处理');
 
     const info = await (await fetch(srv.url + '/api/info', { headers: { cookie: srv.cookie } })).json();
     assert.equal(info.app, 'LocalPorter');
-    assert.equal(info.version, '1.3.0');
+    assert.equal(info.version, '1.3.1');
     assert.equal(info.port, srv.port);
     assert.equal(info.isHost, true);
     assert.equal(info.viaTunnel, false);
@@ -570,7 +570,7 @@ test('命令行：--version、--help、未知参数、非法端口', async () =>
   });
   const v = await run(['--version']);
   assert.equal(v.code, 0);
-  assert.equal(v.out.trim(), '1.3.0');
+  assert.equal(v.out.trim(), '1.3.1');
   const help = await run(['--help']);
   assert.equal(help.code, 0);
   assert.match(help.out, /用法/);

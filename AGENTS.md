@@ -35,11 +35,15 @@ LocalPorter 是一个零依赖的 Node.js 局域网 / 公网隧道文件互传�
 - 涉及隧道/上传的测试用随机端口（`--port 0`）与 `fixtures/fake-tunnel.mjs`；测试环境变量：`LOCALPORTER_TUNNEL_PROBE=0`、`LOCALPORTER_TUNNEL_TIMEOUT_MS`
 - 前端交互（发送确认弹窗、Ctrl+V 粘贴、拖拽）没有自动化测试，改动后需在真实浏览器实测
 
-## PR & commit conventions
+## 版本与提交流程（每次改动都必须执行）
 
-- 默认分支 `main`；不要直接向 `main` 推送，从 `main` 拉分支开发
-- 提交信息用 Conventional Commits（`feat:` / `fix:` / `docs:` / `chore:` / `test:`，可加 emoji，如 `✨ feat: ...`），首行 ≤ 72 字符
-- 提交前先跑 `npm test`；一次提交只做一件事
+- 只要项目有改动，收尾时必须：**升级版本号 → 提交 git → 推送到 GitHub**（`origin/main`），不要留下未提交的改动
+- 版本号按语义化版本自动升级：新增功能（`feat`）升 minor；缺陷修复（`fix`）升 patch；纯文档 / 测试 / 配置（`docs` / `chore` / `test`）升 patch；不兼容变更升 major
+- 版本号出现在以下位置，必须同步修改：`package.json`、`server.js` 的 `APP.version`、`public/index.html` 页脚 `footer-ver`、`test/api.test.mjs` 中的版本断言
+- 提交信息用 Conventional Commits（`feat:` / `fix:` / `docs:` / `chore:` / `test:`，可加 emoji，如 `✨ feat: ...`），首行 ≤ 72 字符；一次提交只做一件事
+- 提交前先跑 `npm test` 并确保全部通过
+- 默认分支 `main`，直接提交并推送到 `origin/main`；如以后接入协作者再改用分支 + PR
+- 本机访问 GitHub 需经 Clash 代理，仓库本地已配置 `http.proxy` / `https.proxy`（`http://127.0.0.1:7897`），直接 `git push` 即可
 
 ## Security
 

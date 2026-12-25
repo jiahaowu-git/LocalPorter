@@ -18,7 +18,7 @@ import { extractTunnelUrl, findCloudflared, findSsh } from './lib/tunnel.js';
 import { localSystemName, reverseDnsName, netbiosName } from './lib/device-name.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const APP = { name: 'LocalPorter', version: '1.3.0' };
+const APP = { name: 'LocalPorter', version: '1.3.1' };
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DEFAULT_PORT = 8787;
 

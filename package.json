@@ -1,0 +1,18 @@
+{
+  "name": "localporter",
+  "version": "1.3.0",
+  "description": "LocalPorter 局域网 / 公网隧道的文件互传：一方启动服务，同一局域网或任意网络下的其他设备用浏览器打开地址即可双向互传文件",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "localporter": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "start:tunnel": "node server.js --tunnel --tunnel-provider ssh",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#F3EEE3" />
+  <title>LocalPorter · 局域网文件互传</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#dropzone">跳到发送文件</a>
+
+  <div class="offline-banner" id="offline-banner" role="alert" hidden>
+    <span class="offline-dot" aria-hidden="true"></span>
+    <span id="offline-text">与服务的连接已断开，正在重试…</span>
+  </div>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="30" height="30" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 24h31M38 15l9 9-9 9" stroke="#FFF7EA" stroke-width="5.5"/>
+            <path d="M49 40H18M26 31l-9 9 9 9" stroke="#FF5B2E" stroke-width="5.5"/>
+          </svg>
+        </span>
+        <div class="brand-title">
+          <h1>LocalPorter</h1>
+          <p>局域网文件互传</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="conn" id="conn" data-state="connecting" role="status">
+          <i class="conn-dot" aria-hidden="true"></i><span id="conn-text">连接中…</span>
+        </div>
+        <div class="peers" id="peers" aria-live="polite"></div>
+        <button class="me" id="me-btn" type="button" title="修改我的昵称">
+          <span class="avatar" id="me-avatar" aria-hidden="true">我</span>
+          <span class="me-name" id="me-name">…</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="share" id="share" aria-label="邀请其他设备" hidden>
+      <div class="share-info">
+        <p class="share-label">让对方用浏览器打开这个地址</p>
+        <p class="share-url" id="share-url">http://192.168.1.2:8787</p>
+        <p class="share-hint" id="share-hint">同一 Wi-Fi 或网线连接即可，对方无需安装任何软件</p>
+      </div>
+      <button class="btn btn-accent share-copy" id="copy-url" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>
+        </svg>
+        <span>复制地址</span>
+      </button>
+      <div class="share-extra" id="share-extra" hidden></div>
+    </section>
+
+    <section class="tunnel" id="tunnel" aria-label="公网隧道（跨网段 / 外网访问）" hidden></section>
+
+    <main class="layout">
+      <section class="panel send-panel" aria-labelledby="send-title">
+        <div class="panel-head">
+          <span class="eyebrow">01 · SEND</span>
+          <div class="panel-title-row">
+            <h2 id="send-title">发送文件</h2>
+            <p class="panel-sub">选好对象，拖进来就发</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="targets-label">发送给</span>
+          <div class="targets" id="targets" role="radiogroup" aria-labelledby="targets-label"></div>
+          <p class="field-hint" id="target-hint">在线设备都能看到并保存</p>
+        </div>
+
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="拖拽文件到这里、按 Ctrl+V 粘贴，或点击选择文件">
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15V4"/><path d="m6 9.5 6-6 6 6"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+            </svg>
+          </div>
+          <p class="dz-title">把文件拖到这里</p>
+          <p class="dz-sub">或 <span class="dz-link">点击选择文件</span></p>
+          <p class="dz-hint">支持拖拽、Ctrl+V 粘贴，可同时发送多个文件</p>
+        </div>
+        <input id="file-input" type="file" multiple hidden />
+
+        <div class="uploads" id="uploads" hidden>
+          <div class="uploads-head"><span>发送任务</span><span class="uploads-count" id="uploads-count"></span></div>
+          <ul class="uploads-list" id="uploads-list"></ul>
+        </div>
+
+        <p class="note">文件经这台电脑中转暂存，停止服务后自动清空。</p>
+      </section>
+
+      <section class="panel files-panel" aria-labelledby="files-title">
+        <div class="panel-head">
+          <span class="eyebrow">02 · FILES</span>
+          <div class="panel-title-row">
+            <h2 id="files-title">文件</h2>
+            <span class="count-chip" id="files-count" aria-label="文件数量">0</span>
+            <p class="panel-sub">点“保存”存到你的电脑</p>
+          </div>
+        </div>
+
+        <ul class="file-list" id="file-list"></ul>
+
+        <div class="empty" id="files-empty">
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 140 100" width="146" height="104" fill="none">
+              <ellipse cx="70" cy="87" rx="44" ry="7" fill="#E7DFCE"/>
+              <rect x="40" y="9" width="60" height="72" rx="13" fill="#FFFDF8" stroke="#1D1B18" stroke-width="2.5"/>
+              <path d="M70 63V31M56 45l14-14 14 14" stroke="#FF5B2E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="26" cy="30" r="5.5" fill="#F5B93B" stroke="#1D1B18" stroke-width="2"/>
+              <circle cx="117" cy="54" r="4.5" fill="#8FC7F2" stroke="#1D1B18" stroke-width="2"/>
+              <path d="M108 24v8M104 28h8" stroke="#1D1B18" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="empty-title">这里还是空的</p>
+          <p class="empty-sub">拖一个文件到左边，或让其他设备发给你</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-note" id="footer-note">只在同一局域网内可见 · 关闭服务后自动清空</span>
+      <span class="footer-right">
+        <button class="btn-text danger" id="stop-btn" type="button" hidden>停止服务</button>
+        <span class="footer-ver">LocalPorter v1.3.0</span>
+      </span>
+    </footer>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <dialog class="dialog" id="name-dialog" aria-labelledby="name-dialog-title">
+    <form method="dialog" id="name-form">
+      <h3 id="name-dialog-title">修改设备名称</h3>
+      <p class="dialog-sub">默认自动使用系统设备名称；识别不到或想自定义时可在下面修改，最多 24 个字。</p>
+      <label class="sr-only" for="name-input">设备名称</label>
+      <input id="name-input" class="input" type="text" maxlength="24" autocomplete="off" placeholder="例如：设计部-小李的电脑" />
+      <div class="dialog-actions dialog-actions-split">
+        <button class="btn-text" type="button" id="name-reset" hidden>恢复自动识别</button>
+        <span class="dialog-actions-right">
+          <button class="btn btn-ghost" type="button" id="name-cancel">取消</button>
+          <button class="btn btn-ink" type="submit">保存名称</button>
+        </span>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="confirm-body">
+      <h3 id="confirm-title">确认发送这些文件？</h3>
+      <p class="confirm-target" id="confirm-target"></p>
+      <ul class="confirm-files" id="confirm-files"></ul>
+      <p class="confirm-total" id="confirm-total"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" id="confirm-cancel">取消</button>
+        <button class="btn btn-ink" type="button" id="confirm-send">确认发送</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
